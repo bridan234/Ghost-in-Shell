@@ -1,81 +1,53 @@
-# Activity Simulator
+# Ghost-in-Shell
 
-A C# console application that simulates developer activity through automated mouse movements, clicks, and code typing to maintain system activity status.
+Activity simulator with multiple behavior profiles for Windows.
 
 ## Features
 
-- **Mouse Movement**: Random cursor movements within configurable distances, returns to original position
-- **Mouse Clicks**: Simulates 1-3 random mouse clicks with natural delays
-- **Code Typing**: Types realistic developer code snippets including:
-  - Azure Functions
-  - Kubernetes/Docker configurations
-  - Terraform IaC
-  - CI/CD pipelines
-  - Microservices patterns
-  - Entity Framework
-  - Git workflows
-  - And 20+ more realistic development scenarios
+- **6 Behavior Profiles**: From basic to advanced patterns
+- **Bezier Curve Mouse Movement**: Natural motion with acceleration/deceleration
+- **Clipboard Operations**: Copy, paste, undo, IDE shortcuts
+- **Fatigue Simulation**: Typing slows over time, resets after breaks
+- **Circadian Rhythm**: Activity varies by time of day
+- **Burst Typing**: Type in natural bursts with pauses
+- **Context-Aware**: Only types when code editor is active
+- **Stealth Mode**: Hidden console window
 
 ## Requirements
 
-- .NET 8.0 or higher
-- Windows OS (uses Windows Forms SendKeys and user32.dll)
-- Administrator privileges may be required for system-level input simulation
-
-## Configuration
-
-Timing constants can be adjusted in `Class1.cs`:
-
-```csharp
-private const int MinMs = 1000;          // Min interval between actions
-private const int MaxMs = 15000;         // Max interval between actions
-private const int MinMoveDistance = 50;  // Min mouse movement distance (pixels)
-private const int MaxMoveDistance = 300; // Max mouse movement distance (pixels)
-private const int MinMovePauseMs = 1000; // Min pause at moved position
-private const int MaxMovePauseMs = 5000; // Max pause at moved position
-```
+- .NET 10.0 SDK or higher
+- Windows OS
 
 ## Usage
 
-1. Build and run the application:
-   ```bash
-   dotnet run
-   ```
+```bash
+dotnet build
+dotnet run --project ConsoleApp1
+```
 
-2. Press any key to start the simulation
+Select a profile when prompted (1-6):
+1. Obvious Bot - Basic patterns
+2. Junior Developer - Slow, lots of mistakes
+3. Senior Developer - Fast, efficient
+4. Stressed Developer - Chaotic, multitasking
+5. Night Owl - Active at night
+6. Sophisticated Bot - Advanced evasion
 
-3. The application will:
-   - Move the mouse to a random position
-   - Pause for 1-5 seconds
-   - Return to original position
-   - Perform 1-3 mouse clicks
-   - Type a random code snippet
-   - Wait 1-15 seconds before repeating
+**Stealth Mode**: Press `y` at start to hide window
 
-4. Press 'q' at any time to quit
+**Stop**: Press `q` (if visible) or kill process via Task Manager
 
-## Code Structure
+## Customization
 
-- **RedLightGreenLight()**: Main simulation loop
-- **HoneycombDalgona()**: Handles mouse movement logic
-- **TugOfWar()**: Manages click events
-- **GlassBridge()**: Simulates keyboard typing
+Edit `snippets.json` to change typed code samples
 
-## Notes
+Edit `DeveloperProfile.cs` to adjust behavior patterns
 
-- The application uses P/Invoke to call Windows API functions
-- Mouse movements are calculated using random angles and distances
-- Typing includes proper handling of special characters for SendKeys
-- All timing is randomized to simulate natural human behavior
-- The application runs until manually stopped with 'q'
+## Profiles
 
-## Disclaimer
-
-This tool is for personal use. Be aware of:
-- Workplace policies regarding activity simulation
-- Terms of service for any systems being kept active
-- Potential security/monitoring software conflicts
-
-## License
-
-Personal use project
+- **Obvious Bot**: Perfect timing, no typos (Sophistication: 1/10)
+- **Junior Dev**: 8% typos, slow typing, heavy copy-paste (7/10)
+- **Senior Dev**: Fast typing, IDE shortcuts, efficient (8/10)
+- **Stressed Dev**: Irregular patterns, context switching (9/10)
+- **Night Owl**: Different circadian rhythm (8/10)
+- **Sophisticated Bot**: All evasion techniques (10/10)
