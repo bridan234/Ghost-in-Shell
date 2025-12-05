@@ -43,5 +43,15 @@ Console.WriteLine("Starting in 3 seconds...");
 System.Threading.Thread.Sleep(3000);
 Console.Clear();
 
-// Run the simulation with the selected profile
-new Class1().RedLightGreenLight();
+// Ask for duration in minutes
+Console.Write("Enter duration in minutes (e.g., 15): ");
+var minutesStr = Console.ReadLine();
+int durationMinutes = 0;
+if (!int.TryParse(minutesStr, out durationMinutes) || durationMinutes <= 0)
+{
+    Console.WriteLine("Invalid input. Defaulting to 15 minutes.");
+    durationMinutes = 15;
+}
+
+// Run the simulation with the selected profile and duration
+new Class1().RedLightGreenLight(durationMinutes);

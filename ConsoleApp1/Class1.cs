@@ -64,7 +64,7 @@ public partial class Class1
     private const int MaxMovePauseMs = 20000;
 
     [STAThread]
-    public void RedLightGreenLight()
+    public void RedLightGreenLight(int durationMinutes)
     {
         Console.WriteLine("Auto Mouse Clicker & Developer Typing Simulator Started.");
         Console.WriteLine("Enable Stealth Mode (Hide Console)? (y/n)");
@@ -80,14 +80,18 @@ public partial class Class1
         }
 
         Console.WriteLine("Press 'q' to quit (if visible).");
+        Console.WriteLine($"Run duration: {durationMinutes} minute(s).");
         Console.WriteLine($"Random interval between {MinMs / 1000} and {MaxMs / 1000} seconds.");
 
         // Load code snippets from repository (supports JSON file or defaults)
         ReadOnlySpan<string> codeSnippets = CodeSnippetRepository.GetSnippets();
         Console.WriteLine($"Loaded {CodeSnippetRepository.Count} code snippets for typing simulation.");
 
-            // Main simulation loop
-            while (true)
+            // Track end time
+            var endTime = DateTime.UtcNow.AddMinutes(durationMinutes);
+
+            // Main simulation loop (stops when duration elapses)
+            while (DateTime.UtcNow < endTime)
             {
                 // Check if the user pressed 'q' to quit
                 if (Console.KeyAvailable && Console.ReadKey(true).Key == ConsoleKey.Q)
@@ -151,6 +155,13 @@ public partial class Class1
                     Thread.Sleep(sleepTime);
                     elapsed += sleepTime;
 
+                    // Stop if duration elapsed
+                    if (DateTime.UtcNow >= endTime)
+                    {
+                        Console.WriteLine("Run duration elapsed. Stopping.");
+                        return;
+                    }
+
                     if (!stealth && Console.KeyAvailable && Console.ReadKey(true).Key == ConsoleKey.Q)
                     {
                         Console.WriteLine("Quitting...");
@@ -158,6 +169,7 @@ public partial class Class1
                     }
                 }
             }
+            Console.WriteLine("Completed run duration. Exiting.");
         }
 
         private bool IsSafeToType()
@@ -167,13 +179,13 @@ public partial class Class1
 
             Span<char> buffer = stackalloc char[256];
             int length = GetWindowText(handle, buffer, 256);
-            
+
             if (length > 0)
             {
                 string title = buffer.Slice(0, length).ToString().ToLower();
                 // List of safe applications to type code into
                 string[] safeApps = { "visual studio", "code", "notepad", "sublime", "atom", "vim", "powershell", "cmd", "terminal" };
-                
+
                 foreach (var app in safeApps)
                 {
                     if (title.Contains(app)) return true;
@@ -233,7 +245,7 @@ public partial class Class1
                 int returnFuzzX = Random.Shared.Next(-5, 6);
                 int returnFuzzY = Random.Shared.Next(-5, 6);
                 POINT returnPos = new POINT { X = originalPos.X + returnFuzzX, Y = originalPos.Y + returnFuzzY };
-                
+
                 Console.WriteLine($"Moving mouse back to area ({returnPos.X},{returnPos.Y})");
                 MoveMouseSmoothly(new POINT { X = targetX, Y = targetY }, returnPos);
             }
@@ -252,12 +264,12 @@ public partial class Class1
             // The control point is somewhere between start and end, but offset perpendicularly
             int midX = (start.X + end.X) / 2;
             int midY = (start.Y + end.Y) / 2;
-            
+
             // Add randomness to the control point - "very high sometimes"
             // Random offset between 20 and 800 pixels for dramatic arcs
             int offset = Random.Shared.Next(20, 800);
             if (Random.Shared.Next(2) == 0) offset *= -1;
-            
+
             // Sometimes add a secondary offset to X or Y to make it less perfect
             int skewX = Random.Shared.Next(-200, 201);
             int skewY = Random.Shared.Next(-200, 201);
@@ -266,10 +278,10 @@ public partial class Class1
 
             // Number of steps depends on distance to keep speed somewhat consistent
             double distance = Math.Sqrt(Math.Pow(end.X - start.X, 2) + Math.Pow(end.Y - start.Y, 2));
-            
+
             // Variable speed: sometimes fast, sometimes slow
             double speedFactor = Random.Shared.NextDouble() * 10 + 2; // 2 to 12
-            int steps = (int)(distance / speedFactor); 
+            int steps = (int)(distance / speedFactor);
             if (steps < 10) steps = 10;
 
             for (int i = 0; i <= steps; i++)
@@ -288,7 +300,7 @@ public partial class Class1
 
                 // Variable sleep to simulate acceleration/deceleration (faster in middle, slower at ends)
                 // Simple bell curve approximation for delay
-                int delay = 5 + (int)(10 * (Math.Pow(t - 0.5, 2) * 4)); 
+                int delay = 5 + (int)(10 * (Math.Pow(t - 0.5, 2) * 4));
                 Thread.Sleep(delay);
             }
         }
@@ -306,17 +318,17 @@ public partial class Class1
                     // Some drivers support partial scrolls, but standard mouse_event uses multiples of 120 usually.
                     // However, we can simulate "fast" scrolling by doing multiple events or "slow" by doing 1.
                     // Let's stick to 120 but vary the sleep significantly.
-                    
+
                     uint scrollAmount = 120;
                     // Occasional "fast scroll" (double notch)
                     if (Random.Shared.NextDouble() < 0.2) scrollAmount = 240;
 
                     // Negative value scrolls down
                     mouse_event(MOUSEEVENTF_WHEEL, 0, 0, unchecked((uint)-(int)scrollAmount), 0);
-                    
+
                     // Random read time: sometimes quick scan (200ms), sometimes deep read (5s)
                     int readTime = Random.Shared.Next(200, 5000);
-                    Thread.Sleep(readTime); 
+                    Thread.Sleep(readTime);
                 }
 
                 // Maybe scroll back up a bit
@@ -354,7 +366,7 @@ public partial class Class1
                 if (Random.Shared.NextDouble() < 0.3) dragX *= -1;
 
                 int dragY = Random.Shared.Next(-5, 5); // Mostly horizontal selection
-                
+
                 POINT endPos = new POINT { X = startPos.X + dragX, Y = startPos.Y + dragY };
                 MoveMouseSmoothly(startPos, endPos);
 
@@ -382,7 +394,7 @@ public partial class Class1
             {
                 mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, 0);
                 mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, 0);
-                
+
                 // Pause to "look" at the menu - sometimes brief, sometimes long
                 Thread.Sleep(Random.Shared.Next(500, 5000));
 
@@ -488,7 +500,7 @@ public partial class Class1
                 int baseDelay = Random.Shared.Next(MinTypingDelayMs, MaxTypingDelayMs);
                 if (char.IsLetterOrDigit(c))
                     baseDelay = (int)(baseDelay * 0.7); // Faster for letters
-                
+
                 Thread.Sleep(baseDelay);
             }
         }
