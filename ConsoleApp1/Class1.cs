@@ -1,53 +1,12 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 using System.Threading;
-using System.Windows.Forms;
+using ConsoleApp1.Platform;
 
 namespace ConsoleApp1;
 
-public partial class Class1
+public class Class1
 {
-    // Import user32.dll to send mouse events
-    [LibraryImport("user32.dll")]
-    private static partial void mouse_event(uint dwFlags, uint dx, uint dy, uint cButtons, uint dwExtraInfo);
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetCursorPos(out POINT lpPoint);
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool SetCursorPos(int x, int y);
-
-    [LibraryImport("kernel32.dll")]
-    private static partial IntPtr GetConsoleWindow();
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool ShowWindow(IntPtr hWnd, int nCmdShow);
-
-    [LibraryImport("user32.dll")]
-    private static partial IntPtr GetForegroundWindow();
-
-    [LibraryImport("user32.dll", EntryPoint = "GetWindowTextW", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial int GetWindowText(IntPtr hWnd, Span<char> lpString, int nMaxCount);
-
-    private const int SW_HIDE = 0;
-    private const int SW_SHOW = 5;
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct POINT
-    {
-        public int X;
-        public int Y;
-    }
-
-    // Mouse event constants
-    private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
-    private const uint MOUSEEVENTF_LEFTUP = 0x0004;
-    private const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
-    private const uint MOUSEEVENTF_RIGHTUP = 0x0010;
-    private const uint MOUSEEVENTF_WHEEL = 0x0800;
+    private readonly IPlatformInput _input = PlatformFactory.CreateInput();
 
     // Delay settings in milliseconds
     private const int MinMs = 2000;   // 2 seconds (very low)
@@ -75,8 +34,7 @@ public partial class Class1
         {
             Console.WriteLine("Hiding window in 3 seconds...");
             Thread.Sleep(3000);
-            var handle = GetConsoleWindow();
-            ShowWindow(handle, SW_HIDE);
+            _input.HideConsoleWindow();
         }
 
         Console.WriteLine("Press 'q' to quit (if visible).");
@@ -174,36 +132,29 @@ public partial class Class1
 
         private bool IsSafeToType()
         {
-            IntPtr handle = GetForegroundWindow();
-            if (handle == IntPtr.Zero) return false;
+            string title = _input.GetForegroundWindowTitle().ToLower();
+            if (string.IsNullOrEmpty(title)) return false;
 
-            Span<char> buffer = stackalloc char[256];
-            int length = GetWindowText(handle, buffer, 256);
+            // List of safe applications to type code into
+            string[] safeApps = { "visual studio", "code", "notepad", "sublime", "atom", "vim", "powershell", "cmd", "terminal", "iterm", "warp", "alacritty", "kitty", "electron", "textedit", "bbedit", "nova", "xcode", "emacs", "nano" };
 
-            if (length > 0)
+            foreach (var app in safeApps)
             {
-                string title = buffer.Slice(0, length).ToString().ToLower();
-                // List of safe applications to type code into
-                string[] safeApps = { "visual studio", "code", "notepad", "sublime", "atom", "vim", "powershell", "cmd", "terminal" };
-
-                foreach (var app in safeApps)
-                {
-                    if (title.Contains(app)) return true;
-                }
+                if (title.Contains(app)) return true;
             }
             return false;
         }
 
         private void PerformMicroJitter()
         {
-            if (GetCursorPos(out POINT currentPos))
+            if (_input.GetCursorPos(out int curX, out int curY))
             {
                 // Move 1 pixel in a random direction and back, or just stay slightly offset
                 int jitterX = Random.Shared.Next(-1, 2);
                 int jitterY = Random.Shared.Next(-1, 2);
                 if (jitterX != 0 || jitterY != 0)
                 {
-                    SetCursorPos(currentPos.X + jitterX, currentPos.Y + jitterY);
+                    _input.SetCursorPos(curX + jitterX, curY + jitterY);
                 }
             }
         }
@@ -216,7 +167,7 @@ public partial class Class1
             try
             {
                 // Get current cursor position
-                if (!GetCursorPos(out POINT originalPos))
+                if (!_input.GetCursorPos(out int origX, out int origY))
                 {
                     Console.WriteLine("Failed to get cursor position");
                     return;
@@ -228,13 +179,13 @@ public partial class Class1
                 int deltaX = (int)(distance * Math.Cos(angle));
                 int deltaY = (int)(distance * Math.Sin(angle));
 
-                int targetX = originalPos.X + deltaX;
-                int targetY = originalPos.Y + deltaY;
+                int targetX = origX + deltaX;
+                int targetY = origY + deltaY;
 
-                Console.WriteLine($"Moving mouse human-like from ({originalPos.X},{originalPos.Y}) to ({targetX},{targetY})");
+                Console.WriteLine($"Moving mouse human-like from ({origX},{origY}) to ({targetX},{targetY})");
 
                 // Move to new position using Bezier curve
-                MoveMouseSmoothly(originalPos, new POINT { X = targetX, Y = targetY });
+                MoveMouseSmoothly(origX, origY, targetX, targetY);
 
                 // Pause for random duration
                 int pauseMs = Random.Shared.Next(MinMovePauseMs, MaxMovePauseMs + 1);
@@ -244,10 +195,11 @@ public partial class Class1
                 // Move back to NEAR original position (never exact pixel)
                 int returnFuzzX = Random.Shared.Next(-5, 6);
                 int returnFuzzY = Random.Shared.Next(-5, 6);
-                POINT returnPos = new POINT { X = originalPos.X + returnFuzzX, Y = originalPos.Y + returnFuzzY };
+                int returnX = origX + returnFuzzX;
+                int returnY = origY + returnFuzzY;
 
-                Console.WriteLine($"Moving mouse back to area ({returnPos.X},{returnPos.Y})");
-                MoveMouseSmoothly(new POINT { X = targetX, Y = targetY }, returnPos);
+                Console.WriteLine($"Moving mouse back to area ({returnX},{returnY})");
+                MoveMouseSmoothly(targetX, targetY, returnX, returnY);
             }
             catch (Exception ex)
             {
@@ -258,26 +210,24 @@ public partial class Class1
         /// <summary>
         /// Simulates human-like mouse movement using a quadratic Bezier curve.
         /// </summary>
-        private void MoveMouseSmoothly(POINT start, POINT end)
+        private void MoveMouseSmoothly(int startX, int startY, int endX, int endY)
         {
             // Generate a random control point to create an arc
-            // The control point is somewhere between start and end, but offset perpendicularly
-            int midX = (start.X + end.X) / 2;
-            int midY = (start.Y + end.Y) / 2;
+            int midX = (startX + endX) / 2;
+            int midY = (startY + endY) / 2;
 
             // Add randomness to the control point - "very high sometimes"
-            // Random offset between 20 and 800 pixels for dramatic arcs
             int offset = Random.Shared.Next(20, 800);
             if (Random.Shared.Next(2) == 0) offset *= -1;
 
-            // Sometimes add a secondary offset to X or Y to make it less perfect
             int skewX = Random.Shared.Next(-200, 201);
             int skewY = Random.Shared.Next(-200, 201);
 
-            POINT control = new POINT { X = midX + offset + skewX, Y = midY + offset + skewY };
+            int controlX = midX + offset + skewX;
+            int controlY = midY + offset + skewY;
 
             // Number of steps depends on distance to keep speed somewhat consistent
-            double distance = Math.Sqrt(Math.Pow(end.X - start.X, 2) + Math.Pow(end.Y - start.Y, 2));
+            double distance = Math.Sqrt(Math.Pow(endX - startX, 2) + Math.Pow(endY - startY, 2));
 
             // Variable speed: sometimes fast, sometimes slow
             double speedFactor = Random.Shared.NextDouble() * 10 + 2; // 2 to 12
@@ -293,10 +243,10 @@ public partial class Class1
                 double tt = t * t;
                 double uu = u * u;
 
-                int x = (int)(uu * start.X + 2 * u * t * control.X + tt * end.X);
-                int y = (int)(uu * start.Y + 2 * u * t * control.Y + tt * end.Y);
+                int x = (int)(uu * startX + 2 * u * t * controlX + tt * endX);
+                int y = (int)(uu * startY + 2 * u * t * controlY + tt * endY);
 
-                SetCursorPos(x, y);
+                _input.SetCursorPos(x, y);
 
                 // Variable sleep to simulate acceleration/deceleration (faster in middle, slower at ends)
                 // Simple bell curve approximation for delay
@@ -324,7 +274,7 @@ public partial class Class1
                     if (Random.Shared.NextDouble() < 0.2) scrollAmount = 240;
 
                     // Negative value scrolls down
-                    mouse_event(MOUSEEVENTF_WHEEL, 0, 0, unchecked((uint)-(int)scrollAmount), 0);
+                    _input.MouseWheel(-(int)scrollAmount);
 
                     // Random read time: sometimes quick scan (200ms), sometimes deep read (5s)
                     int readTime = Random.Shared.Next(200, 5000);
@@ -337,7 +287,7 @@ public partial class Class1
                     int upScrolls = Random.Shared.Next(1, 8);
                     for (int i = 0; i < upScrolls; i++)
                     {
-                        mouse_event(MOUSEEVENTF_WHEEL, 0, 0, 120, 0);
+                        _input.MouseWheel(120);
                         Thread.Sleep(Random.Shared.Next(300, 2000));
                     }
                 }
@@ -353,32 +303,31 @@ public partial class Class1
             Console.WriteLine("Simulating text selection...");
             try
             {
-                if (!GetCursorPos(out POINT startPos)) return;
+                if (!_input.GetCursorPos(out int startX, out int startY)) return;
 
                 // Mouse down
-                mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
+                _input.MouseLeftDown();
                 Thread.Sleep(Random.Shared.Next(100, 500));
 
                 // Drag mouse to select
-                // Variable length: sometimes just a word (30px), sometimes a whole line (600px)
                 int dragX = Random.Shared.Next(30, 600);
-                // Sometimes select backwards
                 if (Random.Shared.NextDouble() < 0.3) dragX *= -1;
 
                 int dragY = Random.Shared.Next(-5, 5); // Mostly horizontal selection
 
-                POINT endPos = new POINT { X = startPos.X + dragX, Y = startPos.Y + dragY };
-                MoveMouseSmoothly(startPos, endPos);
+                int endX = startX + dragX;
+                int endY = startY + dragY;
+                MoveMouseSmoothly(startX, startY, endX, endY);
 
                 // Mouse up
-                mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0);
+                _input.MouseLeftUp();
                 Thread.Sleep(Random.Shared.Next(500, 3000)); // Pause after selecting
 
                 // Click to deselect (sometimes)
                 if (Random.Shared.NextDouble() < 0.8)
                 {
-                    mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
-                    mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0);
+                    _input.MouseLeftDown();
+                    _input.MouseLeftUp();
                 }
             }
             catch (Exception ex)
@@ -392,20 +341,19 @@ public partial class Class1
             Console.WriteLine("Simulating right-click context menu...");
             try
             {
-                mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, 0);
-                mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, 0);
+                _input.MouseRightDown();
+                _input.MouseRightUp();
 
                 // Pause to "look" at the menu - sometimes brief, sometimes long
                 Thread.Sleep(Random.Shared.Next(500, 5000));
 
                 // Dismiss by clicking slightly away or hitting ESC
-                // Let's click slightly away
-                if (GetCursorPos(out POINT pos))
+                if (_input.GetCursorPos(out int posX, out int posY))
                 {
-                    SetCursorPos(pos.X - 20, pos.Y - 20);
+                    _input.SetCursorPos(posX - 20, posY - 20);
                     Thread.Sleep(Random.Shared.Next(200, 800));
-                    mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
-                    mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0);
+                    _input.MouseLeftDown();
+                    _input.MouseLeftUp();
                 }
             }
             catch (Exception ex)
@@ -426,8 +374,8 @@ public partial class Class1
             {
                 for (int i = 0; i < clickCount; i++)
                 {
-                    mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
-                    mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0);
+                    _input.MouseLeftDown();
+                    _input.MouseLeftUp();
 
                     // If there are additional clicks, wait a short random interval between them.
                     if (i < clickCount - 1)
@@ -463,9 +411,9 @@ public partial class Class1
                 if (Random.Shared.NextDouble() < 0.03 && typoMap.ContainsKey(char.ToLower(c)))
                 {
                     string wrongKey = typoMap[char.ToLower(c)];
-                    SendKeys.SendWait(wrongKey);
+                    _input.SendKeys(wrongKey);
                     Thread.Sleep(Random.Shared.Next(100, 300)); // Realize mistake
-                    SendKeys.SendWait("{BACKSPACE}");
+                    _input.SendKeys("{BACKSPACE}");
                     Thread.Sleep(Random.Shared.Next(100, 300)); // Prepare to correct
                 }
 
@@ -493,7 +441,7 @@ public partial class Class1
                 }
 
                 // Send the key and wait for it to process
-                SendKeys.SendWait(keyToSend);
+                _input.SendKeys(keyToSend);
 
                 // Random delay between keystrokes to mimic human typing
                 // Humans are faster at typing common sequences, slower at symbols

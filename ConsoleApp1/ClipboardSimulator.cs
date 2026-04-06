@@ -1,6 +1,6 @@
 using System;
 using System.Threading;
-using System.Windows.Forms;
+using ConsoleApp1.Platform;
 
 namespace ConsoleApp1;
 
@@ -11,10 +11,12 @@ namespace ConsoleApp1;
 public sealed class ClipboardSimulator
 {
     private readonly DeveloperProfile _profile;
+    private readonly IPlatformInput _input;
 
-    public ClipboardSimulator(DeveloperProfile profile)
+    public ClipboardSimulator(DeveloperProfile profile, IPlatformInput input)
     {
         _profile = profile;
+        _input = input;
     }
 
     /// <summary>
@@ -31,7 +33,7 @@ public sealed class ClipboardSimulator
             Thread.Sleep(Random.Shared.Next(200, 800)); // Brief pause before copy
 
             // Step 2: Simulate Ctrl+C (copy)
-            SendKeys.SendWait("^c"); // Ctrl+C
+            _input.SendKeys("^c"); // Ctrl+C
             Console.WriteLine("  Copied text to clipboard (Ctrl+C)");
 
             // Step 3: Pause - human reads what they copied or decides where to paste
@@ -43,7 +45,7 @@ public sealed class ClipboardSimulator
             Thread.Sleep(Random.Shared.Next(300, 1000));
 
             // Step 5: Simulate Ctrl+V (paste)
-            SendKeys.SendWait("^v"); // Ctrl+V
+            _input.SendKeys("^v"); // Ctrl+V
             Console.WriteLine("  Pasted text from clipboard (Ctrl+V)");
 
             // Step 6: Brief pause to review pasted content
@@ -77,15 +79,15 @@ public sealed class ClipboardSimulator
             Console.WriteLine("Simulating copy line operation...");
 
             // Go to line start
-            SendKeys.SendWait("{HOME}");
+            _input.SendKeys("{HOME}");
             Thread.Sleep(Random.Shared.Next(100, 300));
 
             // Select to end of line
-            SendKeys.SendWait("+{END}"); // Shift+End
+            _input.SendKeys("+{END}"); // Shift+End
             Thread.Sleep(Random.Shared.Next(200, 500));
 
             // Copy
-            SendKeys.SendWait("^c");
+            _input.SendKeys("^c");
             Console.WriteLine("  Copied entire line");
 
             Thread.Sleep(Random.Shared.Next(500, 2000));
@@ -109,14 +111,14 @@ public sealed class ClipboardSimulator
             Thread.Sleep(Random.Shared.Next(200, 600));
 
             // Cut with Ctrl+X
-            SendKeys.SendWait("^x");
+            _input.SendKeys("^x");
             Console.WriteLine("  Cut text (Ctrl+X)");
 
             // Move to new location (simulated pause)
             Thread.Sleep(Random.Shared.Next(800, 2500));
 
             // Paste
-            SendKeys.SendWait("^v");
+            _input.SendKeys("^v");
             Console.WriteLine("  Pasted cut text (Ctrl+V)");
 
             Thread.Sleep(Random.Shared.Next(400, 1500));
@@ -139,17 +141,17 @@ public sealed class ClipboardSimulator
             Console.WriteLine("Simulating duplicate line...");
 
             // Copy current line
-            SendKeys.SendWait("^c");
+            _input.SendKeys("^c");
             Thread.Sleep(Random.Shared.Next(150, 400));
 
             // Move to next line
-            SendKeys.SendWait("{END}");
+            _input.SendKeys("{END}");
             Thread.Sleep(Random.Shared.Next(100, 300));
-            SendKeys.SendWait("{ENTER}");
+            _input.SendKeys("{ENTER}");
             Thread.Sleep(Random.Shared.Next(100, 300));
 
             // Paste
-            SendKeys.SendWait("^v");
+            _input.SendKeys("^v");
             Console.WriteLine("  Duplicated line");
 
             Thread.Sleep(Random.Shared.Next(300, 1000));
@@ -173,7 +175,7 @@ public sealed class ClipboardSimulator
             int undoCount = Random.Shared.Next(1, 4); // Undo 1-3 times
             for (int i = 0; i < undoCount; i++)
             {
-                SendKeys.SendWait("^z");
+                _input.SendKeys("^z");
                 Console.WriteLine($"  Undo #{i + 1}");
                 Thread.Sleep(Random.Shared.Next(300, 1200));
             }
@@ -182,7 +184,7 @@ public sealed class ClipboardSimulator
             if (Random.Shared.NextDouble() < 0.3)
             {
                 Thread.Sleep(Random.Shared.Next(500, 1500));
-                SendKeys.SendWait("^y"); // Ctrl+Y (redo)
+                _input.SendKeys("^y"); // Ctrl+Y (redo)
                 Console.WriteLine("  Redo (Ctrl+Y)");
                 Thread.Sleep(Random.Shared.Next(300, 1000));
             }
@@ -217,14 +219,14 @@ public sealed class ClipboardSimulator
             var (keys, description) = shortcuts[Random.Shared.Next(shortcuts.Length)];
             Console.WriteLine($"Simulating IDE shortcut: {description}");
 
-            SendKeys.SendWait(keys);
+            _input.SendKeys(keys);
             Thread.Sleep(Random.Shared.Next(500, 2000));
 
             // Sometimes close the dialog/panel that opened
             if (Random.Shared.NextDouble() < 0.5)
             {
                 Thread.Sleep(Random.Shared.Next(1000, 3000));
-                SendKeys.SendWait("{ESC}"); // Close dialog
+                _input.SendKeys("{ESC}"); // Close dialog
                 Console.WriteLine("  Closed dialog (ESC)");
             }
         }
@@ -269,7 +271,7 @@ public sealed class ClipboardSimulator
                 if (Random.Shared.NextDouble() < 0.3)
                 {
                     Console.WriteLine("Simulating multi-cursor edit (Ctrl+D)...");
-                    SendKeys.SendWait("^d");
+                    _input.SendKeys("^d");
                     Thread.Sleep(Random.Shared.Next(300, 800));
                 }
                 break;
@@ -289,19 +291,19 @@ public sealed class ClipboardSimulator
             switch (edit)
             {
                 case 0:
-                    SendKeys.SendWait("{LEFT}");
+                    _input.SendKeys("{LEFT}");
                     break;
                 case 1:
-                    SendKeys.SendWait("{RIGHT}");
+                    _input.SendKeys("{RIGHT}");
                     break;
                 case 2:
-                    SendKeys.SendWait("{BACKSPACE}");
+                    _input.SendKeys("{BACKSPACE}");
                     break;
                 case 3:
-                    SendKeys.SendWait("{DELETE}");
+                    _input.SendKeys("{DELETE}");
                     break;
                 case 4:
-                    SendKeys.SendWait("_"); // Add a character
+                    _input.SendKeys("_"); // Add a character
                     break;
             }
             Thread.Sleep(Random.Shared.Next(100, 400));

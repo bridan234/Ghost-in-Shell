@@ -1,6 +1,6 @@
 using System;
 using System.Threading;
-using System.Windows.Forms;
+using ConsoleApp1.Platform;
 
 namespace ConsoleApp1;
 
@@ -11,13 +11,15 @@ namespace ConsoleApp1;
 public sealed class BehaviorSimulator
 {
     private readonly DeveloperProfile _profile;
+    private readonly IPlatformInput _input;
     private DateTime _lastMajorActivity = DateTime.Now;
     private int _consecutiveTypingCycles = 0;
     private double _currentFatigueLevel = 0.0; // 0.0 = fresh, 1.0 = exhausted
 
-    public BehaviorSimulator(DeveloperProfile profile)
+    public BehaviorSimulator(DeveloperProfile profile, IPlatformInput input)
     {
         _profile = profile;
+        _input = input;
     }
 
     /// <summary>
@@ -166,7 +168,7 @@ public sealed class BehaviorSimulator
         Thread.Sleep(Random.Shared.Next(200, 800));
 
         // Press Tab or Enter to accept suggestion
-        SendKeys.SendWait(Random.Shared.Next(2) == 0 ? "{TAB}" : "{ENTER}");
+        _input.SendKeys(Random.Shared.Next(2) == 0 ? "{TAB}" : "{ENTER}");
 
         // Skip typing several characters that autocomplete filled in
         charsToSkip = Random.Shared.Next(5, 20);
@@ -187,7 +189,7 @@ public sealed class BehaviorSimulator
         Console.WriteLine("[Lookup] Simulating documentation lookup (Alt+Tab to browser)...");
 
         // Alt+Tab to switch window (to browser)
-        SendKeys.SendWait("%{TAB}"); // Alt+Tab
+        _input.SendKeys("%{TAB}"); // Alt+Tab
         Thread.Sleep(Random.Shared.Next(500, 1500));
 
         // Read documentation for a while
@@ -196,7 +198,7 @@ public sealed class BehaviorSimulator
         Thread.Sleep(readTime);
 
         // Alt+Tab back to IDE
-        SendKeys.SendWait("%{TAB}");
+        _input.SendKeys("%{TAB}");
         Thread.Sleep(Random.Shared.Next(300, 1000));
         Console.WriteLine("  [Back to coding]");
     }
@@ -216,7 +218,7 @@ public sealed class BehaviorSimulator
         int deleteCount = Random.Shared.Next(3, 15);
         for (int i = 0; i < deleteCount; i++)
         {
-            SendKeys.SendWait("{BACKSPACE}");
+            _input.SendKeys("{BACKSPACE}");
             Thread.Sleep(Random.Shared.Next(50, 200));
         }
 
@@ -247,16 +249,16 @@ public sealed class BehaviorSimulator
         var (keys, description) = navigationActions[Random.Shared.Next(navigationActions.Length)];
         Console.WriteLine($"  [Navigation] {description}");
 
-        SendKeys.SendWait(keys);
+        _input.SendKeys(keys);
         Thread.Sleep(Random.Shared.Next(300, 1500));
 
         // Sometimes type a search term (for Ctrl+T)
         if (keys == "^t")
         {
             Thread.Sleep(Random.Shared.Next(500, 1500));
-            SendKeys.SendWait("User"); // Type a search term
+            _input.SendKeys("User"); // Type a search term
             Thread.Sleep(Random.Shared.Next(500, 2000));
-            SendKeys.SendWait("{ENTER}");
+            _input.SendKeys("{ENTER}");
         }
 
         // Read the code at the new location
@@ -275,13 +277,13 @@ public sealed class BehaviorSimulator
         Console.WriteLine("[Debug cycle] Starting debug/test cycle...");
 
         // Save file
-        SendKeys.SendWait("^s");
+        _input.SendKeys("^s");
         Thread.Sleep(Random.Shared.Next(300, 800));
         Console.WriteLine("  Saved file (Ctrl+S)");
 
         // Run/Build (F5 or Ctrl+F5)
         Thread.Sleep(Random.Shared.Next(1000, 3000));
-        SendKeys.SendWait("{F5}");
+        _input.SendKeys("{F5}");
         Console.WriteLine("  Running application (F5)");
 
         // Wait for build/run
@@ -289,7 +291,7 @@ public sealed class BehaviorSimulator
 
         // See error, stop debugging
         Console.WriteLine("  Error occurred, stopping debugger...");
-        SendKeys.SendWait("+{F5}"); // Shift+F5 (stop debugging)
+        _input.SendKeys("+{F5}"); // Shift+F5 (stop debugging)
         Thread.Sleep(Random.Shared.Next(1000, 3000));
 
         // Read error message

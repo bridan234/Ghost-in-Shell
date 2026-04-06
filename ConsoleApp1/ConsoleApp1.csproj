@@ -3,12 +3,39 @@
 	<PropertyGroup>
 		<version>1.1.0</version>
 		<OutputType>Exe</OutputType>
-		<TargetFramework>net10.0-windows</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 		<AssemblyName>RuntimeBroker</AssemblyName>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	</PropertyGroup>
+
+	<!-- Windows Forms is only needed on Windows for the Windows platform input -->
+	<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
 		<UseWindowsForms>true</UseWindowsForms>
+		<TargetFramework>net10.0-windows</TargetFramework>
+	</PropertyGroup>
+
+	<!-- Exclude platform-specific files that won't compile on other OSes -->
+	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+	  <Compile Remove="Platform/WindowsPlatformInput.cs" />
+	</ItemGroup>
+	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('OSX'))">
+	  <Compile Remove="Platform/MacPlatformInput.cs" />
+	</ItemGroup>
+	<ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Linux'))">
+	  <Compile Remove="Platform/LinuxPlatformInput.cs" />
+	</ItemGroup>
+
+	<!-- Define platform constants for conditional compilation -->
+	<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+		<DefineConstants>$(DefineConstants);PLATFORM_WINDOWS</DefineConstants>
+	</PropertyGroup>
+	<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+		<DefineConstants>$(DefineConstants);PLATFORM_MAC</DefineConstants>
+	</PropertyGroup>
+	<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+		<DefineConstants>$(DefineConstants);PLATFORM_LINUX</DefineConstants>
 	</PropertyGroup>
 
 	<ItemGroup>
