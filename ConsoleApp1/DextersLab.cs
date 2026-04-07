@@ -4,28 +4,15 @@ using System.Text.Json;
 
 namespace ConsoleApp1;
 
-/// <summary>
-/// Repository for managing code snippets used in typing simulation.
-/// Supports loading from JSON file or using default embedded snippets.
-/// </summary>
-public static class CodeSnippetRepository
+public static class DextersLab
 {
-    private static readonly Lazy<string[]> _snippets = new(() => LoadSnippets());
+    private static readonly Lazy<string[]> _experiments = new(() => LoadExperiments());
 
-    /// <summary>
-    /// Gets all available code snippets as a ReadOnlySpan.
-    /// </summary>
-    public static ReadOnlySpan<string> GetSnippets() => _snippets.Value;
+    public static ReadOnlySpan<string> GetExperiments() => _experiments.Value;
 
-    /// <summary>
-    /// Gets the count of available snippets.
-    /// </summary>
-    public static int Count => _snippets.Value.Length;
+    public static int ExperimentCount => _experiments.Value.Length;
 
-    /// <summary>
-    /// Loads snippets from JSON file if available, otherwise returns default snippets.
-    /// </summary>
-    private static string[] LoadSnippets()
+    private static string[] LoadExperiments()
     {
         try
         {
@@ -50,14 +37,10 @@ public static class CodeSnippetRepository
             Console.WriteLine("Falling back to default snippets");
         }
 
-        // Fallback to default snippets
-        return GetDefaultSnippets();
+        return GetDefaultExperiments();
     }
 
-    /// <summary>
-    /// Returns the default set of code snippets for developer activity simulation.
-    /// </summary>
-    private static string[] GetDefaultSnippets() => new[]
+    private static string[] GetDefaultExperiments() => new[]
     {
         "// Azure Function HTTP Trigger\n[FunctionName(\"GetUser\")]\npublic async Task<IActionResult> Run(\n    [HttpTrigger(AuthorizationLevel.Function, \"get\")] HttpRequest req)\n{\n    var userId = req.Query[\"id\"];\n    return new OkObjectResult(await _userService.GetUserAsync(userId));\n}\n",
         "// Kubernetes deployment YAML\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api-service\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: api\n  template:\n    spec:\n      containers:\n      - name: api\n        image: myregistry.azurecr.io/api:latest\n        ports:\n        - containerPort: 80\n",
@@ -91,17 +74,14 @@ public static class CodeSnippetRepository
         "// Background job with Hangfire\nRecurringJob.AddOrUpdate(\n    \"process-pending-orders\",\n    () => _orderProcessor.ProcessPendingOrdersAsync(),\n    Cron.Minutely);\n\nBackgroundJob.Schedule(\n    () => _emailService.SendReminderAsync(userId),\n    TimeSpan.FromHours(24));\n"
     };
 
-    /// <summary>
-    /// Exports current snippets to a JSON file for customization.
-    /// </summary>
-    public static void ExportToJson(string path)
+    public static void ExportLabNotes(string path)
     {
         var options = new JsonSerializerOptions
         {
             WriteIndented = true
         };
-        var json = JsonSerializer.Serialize(GetSnippets().ToArray(), options);
+        var json = JsonSerializer.Serialize(GetExperiments().ToArray(), options);
         File.WriteAllText(path, json);
-        Console.WriteLine($"Exported {Count} snippets to: {path}");
+        Console.WriteLine($"Exported {ExperimentCount} experiments to: {path}");
     }
 }

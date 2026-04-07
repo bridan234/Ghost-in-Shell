@@ -23,4 +23,7 @@ public interface IPlatformInput
     string GetForegroundWindowTitle();
     void HideConsoleWindow();
     void ShowConsoleWindow();
+
+    // Platform checks
+    bool CheckAccessibility();
 }

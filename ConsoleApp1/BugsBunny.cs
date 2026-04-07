@@ -4,61 +4,43 @@ using ConsoleApp1.Platform;
 
 namespace ConsoleApp1;
 
-/// <summary>
-/// Simulates realistic clipboard operations (copy-paste) that real developers do constantly.
-/// This is a key differentiator - bots often don't simulate clipboard usage.
-/// </summary>
-public sealed class ClipboardSimulator
+public sealed class BugsBunny
 {
-    private readonly DeveloperProfile _profile;
+    private readonly PowerRanger _profile;
     private readonly IPlatformInput _input;
 
-    public ClipboardSimulator(DeveloperProfile profile, IPlatformInput input)
+    public BugsBunny(PowerRanger profile, IPlatformInput input)
     {
         _profile = profile;
         _input = input;
     }
 
-    /// <summary>
-    /// Simulates copying text: Select, Ctrl+C, pause to "think", then paste somewhere else.
-    /// </summary>
-    [STAThread]
-    public void SimulateCopyPaste()
+    public void PullFromTheHat()
     {
         try
         {
             Console.WriteLine("Simulating copy-paste operation...");
 
-            // Step 1: Select text (already done by SelectText in Class1, or do it here)
-            Thread.Sleep(Random.Shared.Next(200, 800)); // Brief pause before copy
+            Thread.Sleep(Random.Shared.Next(200, 800));
 
-            // Step 2: Simulate Ctrl+C (copy)
-            _input.SendKeys("^c"); // Ctrl+C
+            _input.SendKeys("^c");
             Console.WriteLine("  Copied text to clipboard (Ctrl+C)");
 
-            // Step 3: Pause - human reads what they copied or decides where to paste
             int thinkTime = Random.Shared.Next(500, 3000);
             Thread.Sleep(thinkTime);
 
-            // Step 4: Simulate cursor movement to paste location
-            // (This would be done by the mouse movement code)
             Thread.Sleep(Random.Shared.Next(300, 1000));
 
-            // Step 5: Simulate Ctrl+V (paste)
-            _input.SendKeys("^v"); // Ctrl+V
+            _input.SendKeys("^v");
             Console.WriteLine("  Pasted text from clipboard (Ctrl+V)");
 
-            // Step 6: Brief pause to review pasted content
             Thread.Sleep(Random.Shared.Next(500, 2000));
 
-            // Sometimes edit the pasted content
-            if (Random.Shared.NextDouble() < 0.4) // 40% chance
+            if (Random.Shared.NextDouble() < 0.4)
             {
                 Thread.Sleep(Random.Shared.Next(300, 800));
                 Console.WriteLine("  Making small edits to pasted content...");
-
-                // Simulate a few edits (arrow keys, typing, backspace)
-                SimulateMinorEdits();
+                NibbleTheEdges();
             }
         }
         catch (Exception ex)
@@ -67,26 +49,18 @@ public sealed class ClipboardSimulator
         }
     }
 
-    /// <summary>
-    /// Simulates copying a line: Ctrl+Home (go to line start), Shift+End (select line), Ctrl+C.
-    /// This is a common pattern developers use.
-    /// </summary>
-    [STAThread]
-    public void SimulateCopyLine()
+    public void StashTheCarrot()
     {
         try
         {
             Console.WriteLine("Simulating copy line operation...");
 
-            // Go to line start
             _input.SendKeys("{HOME}");
             Thread.Sleep(Random.Shared.Next(100, 300));
 
-            // Select to end of line
-            _input.SendKeys("+{END}"); // Shift+End
+            _input.SendKeys("+{END}");
             Thread.Sleep(Random.Shared.Next(200, 500));
 
-            // Copy
             _input.SendKeys("^c");
             Console.WriteLine("  Copied entire line");
 
@@ -98,11 +72,7 @@ public sealed class ClipboardSimulator
         }
     }
 
-    /// <summary>
-    /// Simulates cutting text: Select, Ctrl+X, move cursor, paste.
-    /// </summary>
-    [STAThread]
-    public void SimulateCutPaste()
+    public void DigATunnel()
     {
         try
         {
@@ -110,14 +80,11 @@ public sealed class ClipboardSimulator
 
             Thread.Sleep(Random.Shared.Next(200, 600));
 
-            // Cut with Ctrl+X
             _input.SendKeys("^x");
             Console.WriteLine("  Cut text (Ctrl+X)");
 
-            // Move to new location (simulated pause)
             Thread.Sleep(Random.Shared.Next(800, 2500));
 
-            // Paste
             _input.SendKeys("^v");
             Console.WriteLine("  Pasted cut text (Ctrl+V)");
 
@@ -129,28 +96,20 @@ public sealed class ClipboardSimulator
         }
     }
 
-    /// <summary>
-    /// Simulates duplicate line: Copy line, move down, paste.
-    /// Very common developer action.
-    /// </summary>
-    [STAThread]
-    public void SimulateDuplicateLine()
+    public void MultiplyTheCarrots()
     {
         try
         {
             Console.WriteLine("Simulating duplicate line...");
 
-            // Copy current line
             _input.SendKeys("^c");
             Thread.Sleep(Random.Shared.Next(150, 400));
 
-            // Move to next line
             _input.SendKeys("{END}");
             Thread.Sleep(Random.Shared.Next(100, 300));
             _input.SendKeys("{ENTER}");
             Thread.Sleep(Random.Shared.Next(100, 300));
 
-            // Paste
             _input.SendKeys("^v");
             Console.WriteLine("  Duplicated line");
 
@@ -162,17 +121,13 @@ public sealed class ClipboardSimulator
         }
     }
 
-    /// <summary>
-    /// Simulates Ctrl+Z (undo) - developers do this ALL the time when they change their mind.
-    /// </summary>
-    [STAThread]
-    public void SimulateUndo()
+    public void WrongTurnAtAlbuquerque()
     {
         try
         {
             Console.WriteLine("Simulating undo (Ctrl+Z)...");
 
-            int undoCount = Random.Shared.Next(1, 4); // Undo 1-3 times
+            int undoCount = Random.Shared.Next(1, 4);
             for (int i = 0; i < undoCount; i++)
             {
                 _input.SendKeys("^z");
@@ -180,11 +135,10 @@ public sealed class ClipboardSimulator
                 Thread.Sleep(Random.Shared.Next(300, 1200));
             }
 
-            // Sometimes redo (Ctrl+Y or Ctrl+Shift+Z)
             if (Random.Shared.NextDouble() < 0.3)
             {
                 Thread.Sleep(Random.Shared.Next(500, 1500));
-                _input.SendKeys("^y"); // Ctrl+Y (redo)
+                _input.SendKeys("^y");
                 Console.WriteLine("  Redo (Ctrl+Y)");
                 Thread.Sleep(Random.Shared.Next(300, 1000));
             }
@@ -195,11 +149,7 @@ public sealed class ClipboardSimulator
         }
     }
 
-    /// <summary>
-    /// Simulates common IDE shortcuts that real developers use constantly.
-    /// </summary>
-    [STAThread]
-    public void SimulateIDEShortcuts()
+    public void WhatsUpDoc()
     {
         try
         {
@@ -222,11 +172,10 @@ public sealed class ClipboardSimulator
             _input.SendKeys(keys);
             Thread.Sleep(Random.Shared.Next(500, 2000));
 
-            // Sometimes close the dialog/panel that opened
             if (Random.Shared.NextDouble() < 0.5)
             {
                 Thread.Sleep(Random.Shared.Next(1000, 3000));
-                _input.SendKeys("{ESC}"); // Close dialog
+                _input.SendKeys("{ESC}");
                 Console.WriteLine("  Closed dialog (ESC)");
             }
         }
@@ -236,38 +185,21 @@ public sealed class ClipboardSimulator
         }
     }
 
-    /// <summary>
-    /// Performs a random clipboard operation based on developer profile.
-    /// </summary>
-    [STAThread]
-    public void PerformRandomClipboardOperation()
+    public void ReachIntoTheBag()
     {
-        if (Random.Shared.NextDouble() > _profile.CopyPasteProbability)
-            return; // Don't perform operation
+        if (Random.Shared.NextDouble() > _profile.PowerTransferChance)
+            return;
 
         var operation = Random.Shared.Next(7);
         switch (operation)
         {
-            case 0:
-                SimulateCopyPaste();
-                break;
-            case 1:
-                SimulateCopyLine();
-                break;
-            case 2:
-                SimulateCutPaste();
-                break;
-            case 3:
-                SimulateDuplicateLine();
-                break;
-            case 4:
-                SimulateUndo();
-                break;
-            case 5:
-                SimulateIDEShortcuts();
-                break;
+            case 0: PullFromTheHat(); break;
+            case 1: StashTheCarrot(); break;
+            case 2: DigATunnel(); break;
+            case 3: MultiplyTheCarrots(); break;
+            case 4: WrongTurnAtAlbuquerque(); break;
+            case 5: WhatsUpDoc(); break;
             case 6:
-                // Multi-cursor edit simulation (Ctrl+D in VS Code)
                 if (Random.Shared.NextDouble() < 0.3)
                 {
                     Console.WriteLine("Simulating multi-cursor edit (Ctrl+D)...");
@@ -278,11 +210,7 @@ public sealed class ClipboardSimulator
         }
     }
 
-    /// <summary>
-    /// Simulates minor edits after pasting: arrow keys, small changes, etc.
-    /// </summary>
-    [STAThread]
-    private void SimulateMinorEdits()
+    private void NibbleTheEdges()
     {
         int editCount = Random.Shared.Next(2, 6);
         for (int i = 0; i < editCount; i++)
@@ -290,21 +218,11 @@ public sealed class ClipboardSimulator
             var edit = Random.Shared.Next(5);
             switch (edit)
             {
-                case 0:
-                    _input.SendKeys("{LEFT}");
-                    break;
-                case 1:
-                    _input.SendKeys("{RIGHT}");
-                    break;
-                case 2:
-                    _input.SendKeys("{BACKSPACE}");
-                    break;
-                case 3:
-                    _input.SendKeys("{DELETE}");
-                    break;
-                case 4:
-                    _input.SendKeys("_"); // Add a character
-                    break;
+                case 0: _input.SendKeys("{LEFT}"); break;
+                case 1: _input.SendKeys("{RIGHT}"); break;
+                case 2: _input.SendKeys("{BACKSPACE}"); break;
+                case 3: _input.SendKeys("{DELETE}"); break;
+                case 4: _input.SendKeys("_"); break;
             }
             Thread.Sleep(Random.Shared.Next(100, 400));
         }

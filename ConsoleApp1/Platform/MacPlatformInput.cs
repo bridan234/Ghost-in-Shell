@@ -175,6 +175,18 @@ public sealed class MacPlatformInput : IPlatformInput
         catch { /* best effort */ }
     }
 
+    public bool CheckAccessibility()
+    {
+        try
+        {
+            IntPtr evt = CGEventCreate(IntPtr.Zero);
+            if (evt == IntPtr.Zero) return false;
+            CFRelease(evt);
+            return true;
+        }
+        catch { return false; }
+    }
+
     // --- AppleScript helpers ---
 
     private static string TranslateToAppleScript(string sendKeysStr)

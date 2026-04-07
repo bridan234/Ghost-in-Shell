@@ -107,6 +107,11 @@ public sealed class LinuxPlatformInput : IPlatformInput
         catch { }
     }
 
+    public bool CheckAccessibility()
+    {
+        return RunCommand("which", "xdotool") != null;
+    }
+
     private static string TranslateToXdotool(string sendKeysStr)
     {
         if (string.IsNullOrEmpty(sendKeysStr))

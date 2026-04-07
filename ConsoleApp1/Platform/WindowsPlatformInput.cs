@@ -90,7 +90,6 @@ public sealed partial class WindowsPlatformInput : IPlatformInput
         mouse_event(MOUSEEVENTF_WHEEL, 0, 0, unchecked((uint)amount), 0);
     }
 
-    [System.STAThread]
     public void SendKeys(string keys)
     {
         System.Windows.Forms.SendKeys.SendWait(keys);
@@ -117,4 +116,6 @@ public sealed partial class WindowsPlatformInput : IPlatformInput
         var handle = GetConsoleWindow();
         ShowWindowNative(handle, SW_SHOW);
     }
+
+    public bool CheckAccessibility() => true;
 }
